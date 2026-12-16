@@ -1,8 +1,10 @@
 fastapi
-uvicorn
+uvicorn[standard]
 sqlalchemy
+psycopg[binary]
 psycopg2-binary
-python-dotenv
-pyjwt
-pillow
+pydantic
+PyJWT
 python-multipart
+python-dotenv
+Pillow

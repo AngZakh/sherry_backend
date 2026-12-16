@@ -53,8 +53,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-os.makedirs("uploads", exist_ok=True)
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
+UPLOAD_DIR = "/data/uploads" if os.path.exists("/data") else "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
 
 
 def verify_vk_signature(launch_params: str, secret_key: str) -> bool:
@@ -327,7 +330,7 @@ async def upload_photo(
     #присваиваем расширение строго по реальному формату файла, а не по имени от клиента
     safe_ext = ALLOWED_PIL_FORMATS[real_format]
     unique_name = f"{uuid.uuid4()}{safe_ext}"
-    file_path = os.path.join("uploads", unique_name)
+    file_path = os.path.join(UPLOAD_DIR, unique_name)
 
     with open(file_path, "wb") as buffer:
         buffer.write(content)
@@ -580,9 +583,18 @@ def create_review(
             status_code=403,
             detail="Оставить отзыв можно только после бронирования вещи у этого владельца"
         )
-    already_reviewed = db.query(models.Review).filter(models.Review.booking_id == booking.id).first()
+    already_reviewed = (
+        db.query(models.Review)
+        .join(models.Booking, models.Review.booking_id == models.Booking.id)
+        .filter(
+            models.Booking.item_id == booking.item_id,
+            models.Review.reviewer_vk_id == current_user.vk_id
+        )
+        .first()
+    )
     if already_reviewed:
-        raise HTTPException(status_code=400, detail="Вы уже оставили отзыв по этой сделке")
+        raise HTTPException(status_code=400, detail="Вы уже оставили отзыв на эту вещь")
+
     review = models.Review(
         booking_id=booking.id,
         reviewer_vk_id=current_user.vk_id,
