@@ -1,6 +1,6 @@
 from typing import Optional, List, Literal
 from pydantic import BaseModel, Field
-from datetime import date
+from datetime import date, datetime
 
 class VKAuthRequest(BaseModel):
     vk_id: int
@@ -108,6 +108,8 @@ class BookingOut(BaseModel):
     status: str
     comment: Optional[str] = None
     rejection_reason: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

@@ -396,9 +396,10 @@ def create_booking(
         owner_name=f"{owner.first_name} {owner.last_name}".strip() if owner else "Владелец",
         start_date=booking.start_date,
         end_date=booking.end_date,
-        total_price=total_price,
         status=booking.status,
-        comment=booking.comment
+        comment=booking.comment,
+        created_at=booking.created_at,
+        updated_at=booking.updated_at
     )
 
 @app.get("/api/bookings", response_model=list[schemas.BookingOut], tags=["Бронирование"])
@@ -444,7 +445,9 @@ def get_my_bookings(
             total_price=total_price,
             status=b.status,
             comment=b.comment,
-            rejection_reason=b.rejection_reason
+            rejection_reason=b.rejection_reason,
+            created_at=b.created_at,
+            updated_at=b.updated_at
         ))
     return result
 
@@ -476,6 +479,7 @@ def update_booking_status(
 
     booking.status = req.status
     booking.rejection_reason = req.rejection_reason
+    booking.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(booking)
 
@@ -497,7 +501,9 @@ def update_booking_status(
         total_price=total_price,
         status=booking.status,
         comment=booking.comment,
-        rejection_reason=booking.rejection_reason
+        rejection_reason=booking.rejection_reason,
+        created_at=booking.created_at,
+        updated_at=booking.updated_at
     )
 
 @app.get("/api/users/me/favorites", response_model=list[int], tags=["Избранное"])
