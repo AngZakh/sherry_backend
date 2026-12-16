@@ -680,6 +680,35 @@ def create_item(
     )
 
 
+@app.delete("/api/items/{item_id}", tags=["Вещи"])
+def delete_item(
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    item = db.query(models.Item).filter(models.Item.id == item_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Вещь не найдена")
+    if item.owner_vk_id != current_user.vk_id:
+        raise HTTPException(status_code=403, detail="Можно удалять только свои объявления")
+
+    # Проверяем, нет ли активных подтверждённых броней
+    active_bookings = db.query(models.Booking).filter(
+        models.Booking.item_id == item_id,
+        models.Booking.status == "approved"
+    ).first()
+    if active_bookings:
+        raise HTTPException(status_code=400, detail="Нельзя удалить вещь с подтверждённой бронью")
+
+    db.query(models.ItemUnavailability).filter(models.ItemUnavailability.item_id == item_id).delete()
+    db.query(models.Favorite).filter(models.Favorite.item_id == item_id).delete()
+    db.query(models.Booking).filter(models.Booking.item_id == item_id).delete()
+    db.delete(item)
+    db.commit()
+
+    return {"status": "deleted", "item_id": item_id}
+
+
 @app.patch("/api/items/{item_id}", tags=["Вещи"])
 def update_item(
     item_id: int,
