@@ -9,7 +9,7 @@
 * **База данных и ORM:** PostgreSQL + SQLAlchemy
 * **Валидация данных:** Pydantic v2
 * **Авторизация и безопасность:** HMAC-SHA256 проверка подписи `launch_params` VK Mini Apps + JWT (`PyJWT`)
-* **Обработка изображений:** Pillow (`PIL`)
+* **Обработка изображений:** Pillow
 
 ### Структура проекта
 
