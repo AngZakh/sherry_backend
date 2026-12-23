@@ -14,9 +14,11 @@
 ### Структура проекта
 
 ```text
-backend/
+.
+├── amvera.yml         # Конфигурация сборки и запуска проекта на хостинге Amvera
+├── database.py        # Подключение к PostgreSQL и генератор сессий get_db
 ├── main.py            # Точка входа FastAPI, эндпоинты API, проверка подписи VK, загрузка файлов
 ├── models.py          # SQLAlchemy-модели таблиц БД (users, items, bookings, reviews и др.)
 ├── schemas.py         # Pydantic-схемы запросов и ответов API
-├── database.py        # Подключение к PostgreSQL и генератор сессий get_db
-└── requirements.txt   # Зависимости Python
+├── requirements.txt   # Зависимости Python
+└── README.md          # Документация проекта
