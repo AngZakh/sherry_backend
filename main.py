@@ -386,6 +386,9 @@ def create_booking(
     total_price = days * item.price_per_day if item.reward_type == "money" else 0
     owner = db.query(models.User).filter(models.User.vk_id == item.owner_vk_id).first()
 
+        days = (booking.end_date - booking.start_date).days + 1
+    total_price = int((item.price_per_day or 0) * max(1, days))
+
     return schemas.BookingOut(
         id=booking.id,
         item_id=item.id,
@@ -397,10 +400,11 @@ def create_booking(
         owner_name=f"{owner.first_name} {owner.last_name}".strip() if owner else "Владелец",
         start_date=booking.start_date,
         end_date=booking.end_date,
+        total_price=total_price,
         status=booking.status,
         comment=booking.comment,
+        rejection_reason=booking.rejection_reason,
         created_at=booking.created_at,
-        updated_at=booking.updated_at
     )
 
 @app.get("/api/bookings", response_model=list[schemas.BookingOut], tags=["Бронирование"])
