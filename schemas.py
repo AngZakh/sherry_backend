@@ -55,6 +55,7 @@ class CategoryOut(BaseModel):
 class ReviewOut(BaseModel):
     id: int
     author_name: str
+    avatar_url: Optional[str] = None
     rating: int
     comment: Optional[str] = None
     created_at: str

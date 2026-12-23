@@ -255,6 +255,7 @@ def get_item_detail(item_id: int, db: Session = Depends(get_db)):
         reviews_list.append(schemas.ReviewOut(
             id=rev.id,
             author_name=f"{author.first_name} {author.last_name}".strip() if author else "Пользователь ВК",
+            avatar_url=author.avatar_url if author else None,
             rating=rev.rating,
             comment=rev.text,
             created_at=rev.created_at.strftime("%d.%m.%Y") if rev.created_at else "Недавно"
@@ -316,7 +317,7 @@ async def upload_photo(
     if len(content) > MAX_UPLOAD_SIZE:
         raise HTTPException(status_code=400, detail="Файл слишком большой (макс. 10 МБ)")
 
-    # Проверяем, что внутри файла действительно валидное изображение
+    # Проверяем, что внутри файла действительно допустимое изображение
     try:
         with Image.open(io.BytesIO(content)) as img:
             img.verify()
@@ -622,6 +623,7 @@ def create_review(
     return schemas.ReviewOut(
         id=review.id,
         author_name=f"{current_user.first_name} {current_user.last_name}".strip(),
+        avatar_url=current_user.avatar_url,
         rating=review.rating,
         comment=review.text,
         created_at=review.created_at.strftime("%d.%m.%Y") if review.created_at else "Только что"
@@ -783,6 +785,7 @@ def get_my_profile(
         schemas.ReviewOut(
             id=rev.id,
             author_name=f"{rev.reviewer.first_name} {rev.reviewer.last_name}".strip() if rev.reviewer else "Пользователь ВК",
+            avatar_url=rev.reviewer.avatar_url if rev.reviewer else None,
             rating=rev.rating,
             comment=rev.text,
             created_at=rev.created_at.strftime("%d.%m.%Y") if rev.created_at else "Недавно"
