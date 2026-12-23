@@ -386,7 +386,7 @@ def create_booking(
     total_price = days * item.price_per_day if item.reward_type == "money" else 0
     owner = db.query(models.User).filter(models.User.vk_id == item.owner_vk_id).first()
 
-        days = (booking.end_date - booking.start_date).days + 1
+    days = (booking.end_date - booking.start_date).days + 1
     total_price = int((item.price_per_day or 0) * max(1, days))
 
     return schemas.BookingOut(
